@@ -92,19 +92,20 @@ class EvalEx2CompatibilityTest {
 
   @Test
   void testSqrt() throws EvaluationException, ParseException {
+    // SQRT now honors MathContext precision rather than a fixed decimal scale.
     assertThat(evaluateToNumber("SQRT(16)")).isEqualByComparingTo("4");
-    assertThat(evaluateToNumber("SQRT(2)")).isEqualByComparingTo("1.4142135");
+    assertThat(evaluateToNumber("SQRT(2)")).isEqualByComparingTo("1.414214");
 
     Expression expression =
         new Expression(
             "SQRT(2)", ExpressionConfiguration.builder().mathContext(new MathContext(128)).build());
     assertThat(expression.evaluate().getNumberValue())
         .isEqualByComparingTo(
-            "1.41421356237309504880168872420969807856967187537694807317667973799073247846210703885038753432764157273501384623091229702492483605");
+            "1.4142135623730950488016887242096980785696718753769480731766797379907324784621070388503875343276415727350138462309122970249248361");
 
-    assertThat(evaluateToNumber("SQRT(5)")).isEqualByComparingTo("2.2360679");
-    assertThat(evaluateToNumber("SQRT(9875)")).isEqualByComparingTo("99.3730345");
-    assertThat(evaluateToNumber("SQRT(5.55)")).isEqualByComparingTo("2.3558437");
+    assertThat(evaluateToNumber("SQRT(5)")).isEqualByComparingTo("2.236068");
+    assertThat(evaluateToNumber("SQRT(9875)")).isEqualByComparingTo("99.37303");
+    assertThat(evaluateToNumber("SQRT(5.55)")).isEqualByComparingTo("2.355844");
     assertThat(evaluateToNumber("SQRT(0)")).isEqualByComparingTo("0");
   }
 
@@ -211,7 +212,7 @@ class EvalEx2CompatibilityTest {
     assertThat(evaluateToNumber("1E+10")).isEqualByComparingTo("10000000000");
 
     // combined
-    assertThat(evaluateToNumber("sqrt(152.399025e6)")).isEqualByComparingTo("12344.9989874");
+    assertThat(evaluateToNumber("sqrt(152.399025e6)")).isEqualByComparingTo("12345");
     assertThat(evaluateToNumber("sin(3.e1)")).isEqualByComparingTo("0.5");
     assertThat(evaluateToNumber("sin( 3.e1)")).isEqualByComparingTo("0.5");
     assertThat(evaluateToNumber("sin(3.e1 )")).isEqualByComparingTo("0.5");
