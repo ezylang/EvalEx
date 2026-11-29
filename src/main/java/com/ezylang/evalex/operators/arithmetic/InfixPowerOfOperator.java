@@ -26,7 +26,6 @@ import com.ezylang.evalex.operators.InfixOperator;
 import com.ezylang.evalex.parser.Token;
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.math.RoundingMode;
 
 /**
  * Power of operator, calculates the power of right operand of left operand. The precedence is read
@@ -64,7 +63,7 @@ public class InfixPowerOfOperator extends AbstractOperator {
 
       BigDecimal result = intPow.multiply(doublePow, mathContext);
       if (signOf2 == -1) {
-        result = BigDecimal.ONE.divide(result, mathContext.getPrecision(), RoundingMode.HALF_UP);
+        result = BigDecimal.ONE.divide(result, mathContext);
       }
       return expression.convertValue(result);
     } else {
