@@ -31,6 +31,10 @@ Values that exceed the maximum precision, will be rounded according to the round
 
 The default precision in EvalEx is 68.
 
+The `SQRT` function uses `BigDecimal.sqrt(MathContext)` and respects the configured precision
+and rounding mode. With unlimited precision, a square root that has no exact decimal
+representation throws an arithmetic exception.
+
 ### Scale
 
 The scale of a BigDecimal is the number of decimal digits. Any BigDecimal can be rounded to a lower
