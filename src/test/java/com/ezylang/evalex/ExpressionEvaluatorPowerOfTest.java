@@ -20,7 +20,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.operators.OperatorIfc;
 import com.ezylang.evalex.parser.ParseException;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ExpressionEvaluatorPowerOfTest extends BaseExpressionEvaluatorTest {
 
@@ -39,5 +43,34 @@ class ExpressionEvaluatorPowerOfTest extends BaseExpressionEvaluatorTest {
     Expression expression = new Expression("-2^2", config);
 
     assertThat(expression.evaluate().getStringValue()).isEqualTo("-4");
+  }
+
+  @Test
+  void testNegativePowerDefaultPrecision() throws ParseException, EvaluationException {
+    Expression expression = new Expression("10^(-80)");
+
+    assertThat(expression.evaluate().getNumberValue()).isEqualByComparingTo("1E-80");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0, HALF_UP, 2^(-1), 0.5",
+    "0, HALF_UP, 2^(-2), 0.25",
+    "34, HALF_EVEN, 10^(-40), 1E-40",
+    "7, HALF_EVEN, 10^(-10), 1E-10",
+    "2, UP, 3^(-1), 0.34",
+    "34, HALF_EVEN, 2^(-3), 0.125",
+    "34, HALF_EVEN, 4^(-0.5), 0.5"
+  })
+  void testNegativePowerWithMathContext(
+      int precision, RoundingMode roundingMode, String input, String expected)
+      throws ParseException, EvaluationException {
+    ExpressionConfiguration config =
+        ExpressionConfiguration.builder()
+            .mathContext(new MathContext(precision, roundingMode))
+            .build();
+
+    assertThat(new Expression(input, config).evaluate().getNumberValue())
+        .isEqualByComparingTo(expected);
   }
 }
