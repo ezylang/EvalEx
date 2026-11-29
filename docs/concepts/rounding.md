@@ -33,7 +33,8 @@ The default precision in EvalEx is 68.
 
 The `SQRT` function uses `BigDecimal.sqrt(MathContext)` and respects the configured precision
 and rounding mode. With unlimited precision, a square root that has no exact decimal
-representation throws an arithmetic exception.
+representation throws an arithmetic exception. Unlike the previous fixed-scale algorithm,
+`SQRT(2)` with `MathContext.DECIMAL32` returns `1.414214` (seven significant digits).
 
 ### Scale
 
