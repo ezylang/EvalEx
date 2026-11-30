@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ezylang.evalex.functions.FunctionIfc;
@@ -34,6 +35,11 @@ class FunctionDictionaryIfcTest {
           return null;
         }
       };
+
+  @Test
+  void testHasFunctionIsFalseWithoutFunction() {
+    assertThat(functionDictionaryIfc.hasFunction("MIN")).isFalse();
+  }
 
   @Test
   void testGetAvailableFunctionNamesIsUnsupportedByDefault() {
