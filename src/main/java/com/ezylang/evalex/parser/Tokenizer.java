@@ -227,23 +227,18 @@ public class Tokenizer {
 
   private Token parseOperator() throws ParseException {
     int tokenStartIndex = currentColumnIndex;
-    StringBuilder tokenValue = new StringBuilder();
-    while (true) {
-      tokenValue.append((char) currentChar);
-      String tokenString = tokenValue.toString();
-      String possibleNextOperator = tokenString + (char) peekNextChar();
-      boolean possibleNextOperatorFound =
-          (prefixOperatorAllowed() && operatorDictionary.hasPrefixOperator(possibleNextOperator))
-              || (postfixOperatorAllowed()
-                  && operatorDictionary.hasPostfixOperator(possibleNextOperator))
-              || (infixOperatorAllowed()
-                  && operatorDictionary.hasInfixOperator(possibleNextOperator));
+    int operatorStart = tokenStartIndex - 1;
+    int operatorEnd;
+    boolean possibleNextOperatorFound;
+    do {
+      // the operator so far is expressionString[operatorStart, operatorEnd)
+      operatorEnd = currentColumnIndex;
+      possibleNextOperatorFound =
+          operatorEnd < expressionString.length()
+              && isPossibleOperator(expressionString.substring(operatorStart, operatorEnd + 1));
       consumeChar();
-      if (!possibleNextOperatorFound) {
-        break;
-      }
-    }
-    String tokenString = tokenValue.toString();
+    } while (possibleNextOperatorFound);
+    String tokenString = expressionString.substring(operatorStart, operatorEnd);
     Token operatorToken = createOperatorToken(tokenStartIndex, tokenString);
     if (operatorToken != null) {
       return operatorToken;
@@ -257,26 +252,29 @@ public class Tokenizer {
         "Undefined operator '" + tokenString + "'");
   }
 
+  private boolean isPossibleOperator(String possibleNextOperator) {
+    return (prefixOperatorAllowed() && operatorDictionary.hasPrefixOperator(possibleNextOperator))
+        || (postfixOperatorAllowed() && operatorDictionary.hasPostfixOperator(possibleNextOperator))
+        || (infixOperatorAllowed() && operatorDictionary.hasInfixOperator(possibleNextOperator));
+  }
+
   private Token createOperatorToken(int tokenStartIndex, String tokenString) {
-    if (prefixOperatorAllowed() && operatorDictionary.hasPrefixOperator(tokenString)) {
-      OperatorIfc operator = operatorDictionary.getPrefixOperator(tokenString);
-      return new Token(tokenStartIndex, tokenString, TokenType.PREFIX_OPERATOR, operator);
+    OperatorIfc prefixOperator =
+        prefixOperatorAllowed() ? operatorDictionary.getPrefixOperator(tokenString) : null;
+    if (prefixOperator != null) {
+      return new Token(tokenStartIndex, tokenString, TokenType.PREFIX_OPERATOR, prefixOperator);
     }
 
-    if (postfixOperatorAllowed() && operatorDictionary.hasPostfixOperator(tokenString)) {
-      if (infixOperatorAllowed()
-          && operatorDictionary.hasInfixOperator(tokenString)
-          && nextTokenCanStartInfixOperand()) {
-        OperatorIfc operator = operatorDictionary.getInfixOperator(tokenString);
-        return new Token(tokenStartIndex, tokenString, TokenType.INFIX_OPERATOR, operator);
-      }
-      OperatorIfc operator = operatorDictionary.getPostfixOperator(tokenString);
-      return new Token(tokenStartIndex, tokenString, TokenType.POSTFIX_OPERATOR, operator);
+    OperatorIfc postfixOperator =
+        postfixOperatorAllowed() ? operatorDictionary.getPostfixOperator(tokenString) : null;
+    // a postfix operator is only allowed where an infix operator is allowed, too
+    OperatorIfc infixOperator = operatorDictionary.getInfixOperator(tokenString);
+    if (postfixOperator != null && (infixOperator == null || !nextTokenCanStartInfixOperand())) {
+      return new Token(tokenStartIndex, tokenString, TokenType.POSTFIX_OPERATOR, postfixOperator);
     }
 
-    if (operatorDictionary.hasInfixOperator(tokenString)) {
-      OperatorIfc operator = operatorDictionary.getInfixOperator(tokenString);
-      return new Token(tokenStartIndex, tokenString, TokenType.INFIX_OPERATOR, operator);
+    if (infixOperator != null) {
+      return new Token(tokenStartIndex, tokenString, TokenType.INFIX_OPERATOR, infixOperator);
     }
 
     return null;
@@ -475,14 +473,14 @@ public class Tokenizer {
 
     skipBlanks();
     if (currentChar == '(') {
-      if (!functionDictionary.hasFunction(tokenName)) {
+      FunctionIfc function = functionDictionary.getFunction(tokenName);
+      if (function == null) {
         throw new ParseException(
             tokenStartIndex,
             currentColumnIndex,
             tokenName,
             "Undefined function '" + tokenName + "'");
       }
-      FunctionIfc function = functionDictionary.getFunction(tokenName);
       return new Token(tokenStartIndex, tokenName, TokenType.FUNCTION, function);
     } else {
       return new Token(tokenStartIndex, tokenName, TokenType.VARIABLE_OR_CONSTANT);
