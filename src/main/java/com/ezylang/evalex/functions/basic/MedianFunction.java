@@ -18,6 +18,7 @@ package com.ezylang.evalex.functions.basic;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
 import java.math.BigDecimal;
@@ -34,7 +35,7 @@ import java.util.List;
  */
 @FunctionParameter(name = "firstValue")
 @FunctionParameter(name = "additionalValues", isVarArg = true)
-public class MedianFunction extends AbstractMinMaxFunction {
+public class MedianFunction extends AbstractFunction {
   private static final BigDecimal TWO = BigDecimal.valueOf(2);
 
   @Override
