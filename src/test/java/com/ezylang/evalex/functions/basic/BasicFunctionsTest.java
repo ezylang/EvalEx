@@ -30,6 +30,8 @@ import com.ezylang.evalex.parser.Token.TokenType;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -446,5 +448,71 @@ class BasicFunctionsTest extends BaseEvaluationTest {
     assertThatThrownBy(() -> new Expression("AVERAGE()").evaluate())
         .isInstanceOf(ParseException.class)
         .hasMessage("Not enough parameters for function");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = ':',
+      value = {
+        "MEDIAN(99) : 99",
+        "MEDIAN(1,2) : 1.5",
+        "MEDIAN(1,3) : 2",
+        "MEDIAN(1.999,2) : 1.9995",
+        "MEDIAN(-5,0,5) : 0",
+        "MEDIAN(10,15,32) : 15",
+        "MEDIAN(7,9,27,2) : 8",
+        "MEDIAN(7,9,27,2,5) : 7",
+        "MEDIAN(-7,-9,-27,-2,-5) : -7",
+        "MEDIAN(1,2,3,4,5,6) : 3.5",
+        "MEDIAN(10,2,8,4) : 6",
+        "MEDIAN(1,2,2,3,9) : 2"
+      })
+  void testMedian(String expression, String expectedResult)
+      throws EvaluationException, ParseException {
+    assertExpressionHasExpectedResult(expression, expectedResult);
+  }
+
+  @Test
+  void testMedianEmptyArrayThrows() {
+    assertThatThrownBy(
+            () -> new Expression("MEDIAN(list)").with("list", Collections.emptyList()).evaluate())
+        .isInstanceOf(EvaluationException.class)
+        .hasMessage("Cannot compute median of an empty value set");
+  }
+
+  @Test
+  void testMedianSingleArray() throws EvaluationException, ParseException {
+
+    Expression expression =
+        new Expression("MEDIAN(numbers)").with("numbers", new Integer[] {4, 5, 10});
+
+    assertThat(expression.evaluate().getNumberValue().doubleValue()).isEqualTo(5);
+  }
+
+  @Test
+  void testMedianMultipleArray() throws EvaluationException, ParseException {
+    Expression expression =
+        new Expression("MEDIAN(numbers1, numbers2)")
+            .with("numbers1", List.of(1, 2, 3))
+            .with("numbers2", List.of(3, 5, 6));
+
+    assertThat(expression.evaluate().getNumberValue().doubleValue()).isEqualTo(3);
+  }
+
+  @Test
+  void testMedianMixedArrayNumber() throws EvaluationException, ParseException {
+
+    Expression expression =
+        new Expression("MEDIAN(numbers, 4)").with("numbers", new Double[] {1.0, 2.0, 3.0});
+
+    assertThat(expression.evaluate().getNumberValue().doubleValue()).isEqualTo(2.5);
+  }
+
+  @Test
+  void testMedianNestedArray() throws EvaluationException, ParseException {
+    Integer[][] numbers = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+
+    Expression expression = new Expression("MEDIAN(numbers)").with("numbers", numbers);
+    assertThat(expression.evaluate().getNumberValue().doubleValue()).isEqualTo(5);
   }
 }

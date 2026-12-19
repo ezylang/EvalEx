@@ -23,6 +23,7 @@ Available through the _ExpressionConfiguration.StandardFunctionsDictionary_ cons
 | [LOG](#log)                   | The natural logarithm (base e) of a value                                                                                                       |
 | [LOG10](#log10)               | The base 10 logarithm of a value                                                                                                                |
 | [MAX](#max)                   | Returns the maximum value of all parameters. If a parameter is of type _ARRAY_, the maximum of all elements is calculated.                      |
+| [MEDIAN](#median)             | Returns the median (middle value) of all parameters. If a parameter is of type _ARRAY_, all elements are recursively included.                  |
 | [MIN](#min)                   | Returns the minimum value of all parameters. If a parameter is of type _ARRAY_, the minimum of all elements is calculated.                      |
 | [NOT](#not)                   | Boolean negation, implemented as a function (for compatibility)                                                                                 |
 | [NUMBER_PARSE](#number_parse) | Transforms a __STRING__ value into a __NUMBER__ using an optional pattern and locale.                                                           |
@@ -443,6 +444,46 @@ And the following expressions:
 | `MAX(numbers)`             | `8`    |
 | `MAX(x, y)`                | `7`    |
 | `MAX(x, y, numbers)`       | `8`    |
+
+🔝 [Back to Basic Functions](#basic-functions) | 🔝 [Back to top](#top)
+
+
+## MEDIAN
+
+*Since: 3.3.0*
+
+The MEDIAN function calculates the middle value of a set of numbers. If any parameter is an array, all of its elements are recursively included before determining the median.
+
+### Syntax
+
+```
+MEDIAN(value, [...])
+```
+
+### Parameters
+
+| Name       | Description                                                                   |
+|------------|-------------------------------------------------------------------------------|
+| value, ... | One or more values or arrays from which the median is calculated.             |
+
+### Examples
+
+Consider the following variables:
+
+| Name       | Value          |
+|------------|----------------|
+| `scores`   | `[70, 80, 90]` |
+| `a`        | `85`           |
+| `b`        | `95`           |
+
+And the following expressions:
+
+| Expression                   | Result |
+|------------------------------|--------|
+| `MEDIAN(7, 9, 27, 2, 5)`     | `7`    |
+| `MEDIAN(scores)`             | `80`   |
+| `MEDIAN(a, b)`               | `90`   |
+| `MEDIAN(scores, 100)`        | `85`   |
 
 🔝 [Back to Basic Functions](#basic-functions) | 🔝 [Back to top](#top)
 

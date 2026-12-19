@@ -31,6 +31,7 @@ import com.ezylang.evalex.functions.basic.IfFunction;
 import com.ezylang.evalex.functions.basic.Log10Function;
 import com.ezylang.evalex.functions.basic.LogFunction;
 import com.ezylang.evalex.functions.basic.MaxFunction;
+import com.ezylang.evalex.functions.basic.MedianFunction;
 import com.ezylang.evalex.functions.basic.MinFunction;
 import com.ezylang.evalex.functions.basic.NotFunction;
 import com.ezylang.evalex.functions.basic.NumberParseFunction;
@@ -236,6 +237,7 @@ public class ExpressionConfiguration {
           Map.entry("LOG", new LogFunction()),
           Map.entry("LOG10", new Log10Function()),
           Map.entry("MAX", new MaxFunction()),
+          Map.entry("MEDIAN", new MedianFunction()),
           Map.entry("MIN", new MinFunction()),
           Map.entry("NOT", new NotFunction()),
           Map.entry("NUMBER_PARSE", new NumberParseFunction()),
